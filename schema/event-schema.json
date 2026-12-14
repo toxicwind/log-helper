@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Pens event frame",
+  "description": "Dedupe-friendly, data-framed event envelope for all Pens agent/service logs. JSON-lines. Schema-stable; additive-only changes.",
+  "type": "object",
+  "required": ["ts", "agent", "level", "event_type", "dedupe_key"],
+  "properties": {
+    "ts": { "type": "string", "format": "date-time", "description": "ISO-8601 UTC" },
+    "agent": { "type": "string", "description": "producing agent/service id (tau|kappa|hephaistos|rig|<product>)" },
+    "level": { "enum": ["debug", "info", "warn", "error", "fatal"] },
+    "event_type": { "type": "string", "description": "stable event classifier (anomaly|denial|dep-drift|error|warning|success|info)" },
+    "dedupe_key": { "type": "string", "description": "agent + event_id (or content hash when unset); consumers upsert" },
+    "event_id": { "type": ["string", "null"] },
+    "anomaly": { "pattern": "^Pens-ANOMALY-", "type": ["string", "null"] },
+    "data": { "type": ["object", "null"], "description": "typed payload; anything JSON-serializable" }
+  },
+  "additionalProperties": true
+}

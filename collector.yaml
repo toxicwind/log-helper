@@ -1,0 +1,32 @@
+# OTel Collector config — Pens log-helper.
+# Tail agent/service JSON-lines + scrape anomalies, ship to argos (ES-compat :9200).
+receivers:
+  filelog:
+    include: [/var/log/Pens/**/*.jsonl]
+    operators:
+      - type: json_parser
+        timestamp:
+          parse_from: attributes.ts
+          layout: '%Y-%m-%dT%H:%M:%S.%fZ'
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_percentage: 70
+  batch:
+    send_batch_size: 512
+exporters:
+  elasticsearch:
+    endpoint: http://127.0.0.1:9200
+    index: Pens-events-%Y.%m.%d
+service:
+  pipelines:
+    logs:
+      receivers: [filelog, otlp]
+      processors: [memory_limiter, batch]
+      exporters: [elasticsearch]
